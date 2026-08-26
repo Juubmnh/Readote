@@ -107,35 +107,73 @@ if (args.Length == 0)
     return;
 }
 
-var flags = args[..^1];
-var myTarget = args.Last();
+string? myTarget;
+string[] flags;
+if (args[^1].StartsWith("--") || (args.Length >= 2 && args[^2].Equals("--tag")))
+{
+    flags = args;
+    myTarget = null;
+}
+else
+{
+    flags = args[..^1];
+    myTarget = args[^1];
+}
+
 var keys = flags.Contains("--tag") ? [flags[flags.IndexOf("--tag") + 1]] : (string[])[];
 
 if (flags.Contains("--all"))
 {
-    PrintTarget(myTarget, keys);
-    foreach (var target in nodes.Keys)
+    if (myTarget is null)
     {
-        if (!target.Equals(myTarget))
+        foreach (var target in nodes.Keys)
         {
-            PrintTarget(target, [.. keys, myTarget]);
+            PrintTarget(target, keys);
+        }
+    }
+    else
+    {
+        PrintTarget(myTarget, keys);
+        foreach (var target in nodes.Keys)
+        {
+            if (!target.Equals(myTarget))
+            {
+                PrintTarget(target, [.. keys, myTarget]);
+            }
         }
     }
 }
 else if (flags.Contains("--page"))
 {
-    PrintTarget(myTarget, keys);
-    foreach (var target in nodes.Keys)
+    if (myTarget is null)
     {
-        if (!target.Equals(myTarget))
+        Console.WriteLine("Invalid page identifier.");
+    }
+    else
+    {
+        PrintTarget(myTarget, keys);
+        foreach (var target in nodes.Keys)
         {
-            PrintTarget(target, keys, myTarget);
+            if (!target.Equals(myTarget))
+            {
+                PrintTarget(target, keys, myTarget);
+            }
         }
     }
 }
 else
 {
-    PrintTarget(myTarget, keys);
+    if (myTarget is null)
+    {
+        foreach (var target in nodes.Keys)
+        {
+            PrintTarget(target, keys);
+        }
+    }
+    else
+    {
+        PrintTarget(myTarget, keys);
+    }
 }
 
 static void PrintTable(object obj, int indent)
@@ -146,7 +184,17 @@ void PrintTarget(string target, string[]? keys = null, string? source = null)
     bool predicate(Attribute attr) => (keys is null || keys.All(attr.Content.Contains))
             && (source is null || (attr.Source is not null && attr.Source.Equals(source)));
 
-    var tags = nodes[target];
+    var tags = nodes.TryGetValue(target, out var value) ? value
+        : nodes.First(node =>
+        {
+            if (node.Key.Contains(target))
+            {
+                target = node.Key;
+                return true;
+            }
+
+            return false;
+        }).Value;
     if (!tags.Any(pairs => pairs.Value.Exists(predicate)))
     {
         return;
