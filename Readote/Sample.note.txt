@@ -1,0 +1,13 @@
+﻿# This is a syntax demonstration note.
+
+{Apple}:
+	(color) Red. \ Sometimes it is green.
+	(shape) Sphere.
+	{Seed}: Plant it and get more apples.
+
+[My Banana]:
+	(color) Purple.
+	(sweetness) Very sweet.
+	/ Page={Apple}
+		There is a fruit called my banana which differs from {Apple}s.
+	/ End
