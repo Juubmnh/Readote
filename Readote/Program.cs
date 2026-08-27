@@ -8,7 +8,6 @@ foreach (var file in cwd.EnumerateFiles().Where(file => file.Name.EndsWith(".not
     nodeCollection.LoadFromFile(file.Name);
 }
 
-args = ["--page", "Apple"];
 if (args.Length == 0)
 {
     Console.WriteLine("Usage: readote [ --all | --page ] [ --tag key ] [ node ].");
