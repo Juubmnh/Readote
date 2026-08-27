@@ -99,7 +99,7 @@ public partial class NodeCollection
 
                     foreach (var attr in lines[i].Split('\\'))
                     {
-                        attrs.Add(new(attr.Trim(), currSource));
+                        attrs.Add(new(attr.Trim(), currSource ?? node));
                     }
                 }
             }
@@ -112,9 +112,9 @@ public partial class NodeCollection
     public static void PrintTable(object obj, int indent)
         => Console.WriteLine($"{new string(' ', indent * 4)}{obj}");
 
-    public void PrintNode(string node, IEnumerable<string>? keys = null, string? source = null)
+    public void PrintNode(string node, IEnumerable<string> keys, string? source = null)
     {
-        bool predicate(Attribute attr) => (keys is null || keys.All(attr.Content.Contains))
+        bool predicate(Attribute attr) => (!keys.Any() || keys.All(attr.Content.Contains))
                 && (source is null || (attr.Source is not null && attr.Source.Equals(source)));
 
         var tags = Nodes[node];

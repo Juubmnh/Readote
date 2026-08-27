@@ -8,9 +8,10 @@ foreach (var file in cwd.EnumerateFiles().Where(file => file.Name.EndsWith(".not
     nodeCollection.LoadFromFile(file.Name);
 }
 
+args = ["--page", "Apple"];
 if (args.Length == 0)
 {
-    Console.WriteLine("Usage: readote [ --all | --page ] [ --tag key ] target.");
+    Console.WriteLine("Usage: readote [ --all | --page ] [ --tag key ] [ node ].");
     return;
 }
 
@@ -39,14 +40,17 @@ if (flags.Contains("--all"))
 
     foreach (var node in nodeCollection.Nodes.Keys.Except(nodes))
     {
-        nodeCollection.PrintNode(node, [.. keys, node]);
+        nodeCollection.PrintNode(node, [.. keys, myNode!]);
     }
 }
 else if (flags.Contains("--page"))
 {
-    foreach (var node in nodes)
+    foreach (var node in nodeCollection.Nodes.Keys)
     {
-        nodeCollection.PrintNode(node, keys, node);
+        foreach (var pageNode in nodes)
+        {
+            nodeCollection.PrintNode(node, keys, pageNode);
+        }
     }
 }
 else
