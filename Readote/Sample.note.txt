@@ -1,4 +1,5 @@
 ﻿# This is a syntax demonstration note.
+# You can define nodes like {Node Name}:
 
 {Apple}:
 	(color) Red. \ Sometimes it is green.
@@ -11,3 +12,6 @@
 	/ Page={Apple}
 		There is a fruit called my banana which differs from {Apple}s.
 	/ End
+
+{Orange}:
+	Just another fruit.
