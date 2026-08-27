@@ -10,7 +10,7 @@ public partial class NodeCollection
 
     public void LoadFromFile(string path)
     {
-        Stack<string> currNodes = [];
+        List<string> currNodes = [];
         string? currSource = null, currTag = null;
 
         var lines = File.ReadAllLines(path);
@@ -26,14 +26,13 @@ public partial class NodeCollection
 
             // white-space
             var indent = WhiteSpaceRegex().Match(lines[i]).Value.Length / 4;
-            while (indent < currNodes.Count)
-            {
-                _ = currNodes.Pop();
-            }
-
             if (indent < currNodes.Count + 1)
             {
                 currTag = null;
+                if (indent < currNodes.Count)
+                {
+                    currNodes.RemoveRange(indent, currNodes.Count - indent);
+                }
             }
 
             // / Page=[...]
@@ -67,7 +66,7 @@ public partial class NodeCollection
                     throw new FormatException();
                 }
 
-                currNodes.Push(match.Groups[1].Value[1..^1]);
+                currNodes.Add(match.Groups[1].Value[1..^1]);
                 lines[i] = lines[i].Replace(match.Value, null);
             }
 
@@ -89,17 +88,20 @@ public partial class NodeCollection
                 // ... \ ...
                 if (!string.IsNullOrWhiteSpace(lines[i]))
                 {
-                    var node = currNodes.Peek();
+                    var node = currNodes.Aggregate((a, b) => $"{a}:{b}");
                     _ = Nodes.TryAdd(node, []);
                     var tags = Nodes[node];
 
-                    var tag = currTag ?? "[COMMON]";
+                    var tag = currTag ?? "[UNIVERSAL]";
                     _ = tags.TryAdd(tag, []);
                     var attrs = tags[tag];
 
                     foreach (var attr in lines[i].Split('\\'))
                     {
-                        attrs.Add(new(attr.Trim(), currSource ?? node));
+                        if (!string.IsNullOrWhiteSpace(attr))
+                        {
+                            attrs.Add(new(attr.Trim(), currSource ?? node));
+                        }
                     }
                 }
             }
@@ -109,8 +111,19 @@ public partial class NodeCollection
     public IEnumerable<string> SearchNode(string? subStr)
         => subStr is null ? Nodes.Keys : Nodes.Keys.Where(key => key.Contains(subStr));
 
-    public static void PrintTable(object obj, int indent)
-        => Console.WriteLine($"{new string(' ', indent * 4)}{obj}");
+    public static void PrintTable(object obj, int indent, ConsoleColor? color = null)
+    {
+        if (color is null)
+        {
+            Console.WriteLine($"{new string(' ', indent * 4)}{obj}");
+        }
+        else
+        {
+            (var oldColor, Console.ForegroundColor) = (Console.ForegroundColor, color.Value);
+            Console.WriteLine($"{new string(' ', indent * 4)}{obj}");
+            Console.ForegroundColor = oldColor;
+        }
+    }
 
     public void PrintNode(string node, IEnumerable<string> keys, string? source = null)
     {
@@ -133,11 +146,21 @@ public partial class NodeCollection
             }
 
             PrintTable(tag, 1);
+
             attrs.ForEach(attr =>
             {
                 if (predicate(attr))
                 {
-                    PrintTable(NodeRegex2().Replace(NodeRegex1().Replace(attr.Content, "$1"), "$1"), 2);
+                    var texts = NodeRegex2().Replace(NodeRegex1().Replace(attr.Content, "$1"), "$1").Split('#');
+
+                    PrintTable(SpecialSymbolRegex().Replace(texts[0].Trim(), "[$1]"), 2);
+
+                    for (var i = 1; i < texts.Length; i++)
+                    {
+                        PrintTable(texts[i].Trim(), 2, ConsoleColor.DarkGreen);
+                    }
+
+                    PrintTable(string.Empty, 0);
                 }
             });
         }
@@ -160,4 +183,8 @@ public partial class NodeCollection
 
     [GeneratedRegex(@"{(.*?)}")]
     private static partial Regex NodeRegex2();
+
+    [GeneratedRegex(@"([+\-~])")]
+    private static partial Regex SpecialSymbolRegex();
+
 }

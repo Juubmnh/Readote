@@ -2,15 +2,15 @@
 # You can define nodes like {Node Name}:
 
 {Apple}:
-	(color) Red. \ Sometimes it is green.
+	(color) Red. \ Sometimes it is green. # In fact, many people like to eat them.
 	(shape) Sphere.
-	{Seed}: Plant it and get more apples.
+	{Seed}: + Plant it and get more apples.
 
 [My Banana]:
 	(color) Purple.
-	(sweetness) Very sweet.
+	(sweetness) + Very sweet.
 	/ Page={Apple}
-		There is a fruit called my banana which differs from {Apple}s.
+	\ There is a fruit called my banana which differs from {Apple}s.
 	/ End
 
 {Orange}:
